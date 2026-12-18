@@ -1,5 +1,13 @@
 # Food-web context determines prey evolutionary responses to temperature
 
+## Authors
+
+Ze-Yi Han, Yaning Yuan, Katrina DeWitt, Andrea Yammine, Daniel J. Wieczynski, Masayuki Onishi, Jean P. Gibert
+
+Department of Biology, Duke University, Durham, NC, USA
+EOF
+
+
 Summary:
 Climate warming is reshaping food webs globally. Rapid evolution has been proposed as a buffer against climate warming, but how simultaneous shifts in biotic and abiotic environments may influence evolution remains unknown. Using experimental evolution and mathematical modeling in microbial food webs of prey algae and ciliate predators, we tested 1) how temperature affects prey genotypic frequencies, and 2) how the food-web context––i.e., predator identity, abundance, and competition among predators–– mediates these evolutionary dynamics. We found that temperature effects on prey genotypic frequencies are mediated by predation, and broader food-web context influences how that occurs. These seemingly complex evolutionary responses are predictable from the joint effects of temperature-dependent, but predator-specific, predation rates, and the emergence of temperature-dependent prey plasticity. We reveal that change in prey genotypic frequencies under warming is shaped by the broader food web context such that the same species in different food webs may exhibit different evolutionary responses under novel climates.
 
