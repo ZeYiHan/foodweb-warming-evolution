@@ -56,8 +56,8 @@ Open `Clean_code_Temp_Pred_Evo.Rproj`, then render `Clean_code_Temp_Pred_Evo.qmd
 | `R/01_cleanup.R` | Read and merge data; exclude crashed jars; trim size outliers |
 | `R/02_transform.R` | Densities, frequencies, Δ frequencies, growth rates, size summaries, EMD |
 | `R/model_simulation.R` | ODE model and simulations for Supplementary Note 1 |
-| `Clean_code_Temp_Pred_Evo.qmd` | All figures and statistical models (main text and Supplementary Information) |
-| `Clean_code_Temp_Pred_Evo.html` | Rendered report |
+| `Temp_Pred_Evo_figures_tables.qmd` | All figures and statistical models (main text and Supplementary Information) |
+| `Temp_Pred_Evo_figures_tables.html` | Rendered report |
 
 ## Supplementary videos
 
