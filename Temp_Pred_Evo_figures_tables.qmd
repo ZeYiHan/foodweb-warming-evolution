@@ -1,0 +1,831 @@
+---
+title: "Main Text Figures and Supplemental Materials for *Food-web context determines prey evolutionary responses to temperature*"
+author: "Ze-Yi Han"
+date: "2026-12-16"
+format:
+  html:
+    theme: cosmo
+    highlight-style: github
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "Contents"
+    code-fold: true
+    code-tools: true
+    code-overflow: wrap
+    fig-align: center
+    fig-cap-location: bottom
+    number-sections: true
+    smooth-scroll: true
+    self-contained: true
+    grid:
+      sidebar-width: 260px
+      body-width: 900px
+execute:
+  eval: true
+  cache: false   # data steps are source()'d from R/, so a knitr cache would not see edits there
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+/* Scientific journal-style typography */
+body {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 15px;
+  color: #1a1a2e;
+  line-height: 1.7;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #1b3a5c;
+  letter-spacing: 0.01em;
+}
+
+h1 { border-bottom: 2px solid #2a6496; padding-bottom: 6px; }
+h2 { border-bottom: 1px solid #aac5de; padding-bottom: 4px; margin-top: 2em; }
+
+a, a:hover {
+  color: #2a6496;
+}
+
+pre {
+  font-size: 12px;
+  color: #2e4057;
+  background-color: #f6f9fc;
+  border-left: 3px solid #2a6496;
+  border-radius: 3px;
+}
+
+/* Annotation callout styling */
+.annotation {
+  background-color: #eaf4fb;
+  border-left: 4px solid #2a6496;
+  padding: 10px 14px;
+  margin: 10px 0 16px 0;
+  border-radius: 0 4px 4px 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 13.5px;
+  color: #1b3a5c;
+}
+
+.annotation strong {
+  color: #1b3a5c;
+}
+
+/* Figure caption style */
+.figure-caption {
+  font-size: 12.5px;
+  color: #555;
+  font-style: italic;
+}
+</style>
+```
+
+------------------------------------------------------------------------
+
+::: annotation
+**Overview:** This document presents all main text figures and supplemental analyses for Han et al. The paper examines how temperature and predator community composition jointly drive genotypic change in the prey alga *Chlamydomonas reinhardtii*, specifically tracking the frequency dynamics of the flagella-deficient mutant *vfl1-1* relative to wild type (WT). Analyses proceed from mathematical models and experimental ecological/evolutionary dynamics (Figs. 2–4) through supplemental demographic, phenotypic, and statistical summaries (Appendices II–IV).
+:::
+
+Read in project setup, data cleanup, and data transformation scripts
+```{r message = FALSE}
+source(here::here("R", "00_setup.R"))
+source(here::here("R", "01_data_cleanup.R"))
+source(here::here("R", "02_transform.R"))
+```
+
+------------------------------------------------------------------------
+
+# Main Text Figures
+
+## Fig 2 — Mathematical Model Predictions and Experimental Dynamics
+
+::: annotation
+**Fig 2a — Model-predicted strain densities**
+:::
+
+```{r fig.width = 8.5, fig.height = 2.2}
+# model prediction for Fig 2
+fig2_a <- ggplot(data=model_pred,aes(x=t, y=Dens, group=Strain,fill=Strain,color=Strain)) +
+  labs(x="",y="Density")+
+    scale_color_manual( values= c("#add0af","#f4ca76")  )+
+    geom_point(size = 1, alpha =0.5)+
+    geom_line()+
+    scale_x_continuous(breaks=c( 0,5,10,15),limits = c(0, 15))+
+    facet_wrap(~Trt, nrow = 1)+
+  fig_theme
+fig2_a
+```
+
+::: annotation
+**Fig 2b — Model-predicted strain frequencies**
+:::
+
+```{r fig.width = 8.5, fig.height = 2.2}
+fig2_b <- ggplot(data=model_pred,aes(x=t, y=Freq, group=Strain,fill=Strain,color=Strain)) +
+   labs(x = "Time",y="Genetic Frequency", size = 2)+
+   geom_bar(position="stack", stat="identity")+
+    facet_wrap(~Trt, nrow = 1)+
+    xlab("Day")+
+    scale_fill_manual(values=c("#add0af","#f4ca76"))+
+    scale_color_manual( values=c("#add0af","#f4ca76"))+
+    fig_theme
+fig2_b
+```
+
+::: annotation
+**Fig 2c — Experimental strain densities (no-competition treatments)**
+:::
+
+```{r fig.width = 8.5, fig.height = 2.2}
+fig2_c <- ggplot(data=chlamy_freq_single,aes(x=Day, y=Dens, group=Strain,fill=Strain,color=Strain)) +
+  labs(x="",y="Density")+
+    scale_color_manual( values= c("#add0af","#f4ca76")  )+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5, dodge.width = 4),size = 1, alpha =0.5)+
+    stat_summary(fun.y = "mean", geom = "line",position = position_dodge(4),size=0.6)+
+     stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4),size = 1)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",position = position_dodge(4),width=3, size= 0.6 )+
+    facet_wrap(~Trt, nrow = 1)+
+  fig_theme
+fig2_c
+```
+
+::: annotation
+**Fig 2d — Experimental strain frequencies (no-competition treatments)**
+:::
+
+```{r fig.width = 8.5, fig.height = 2.2}
+fig2_d <- ggplot(data=chlamy_freq_single,aes(x=Day, y=Freq, group=Strain,fill=Strain,color=Strain)) +
+   labs(x = "Day",y="Genetic Frequency", size = 2)+
+    stat_summary(fun.y = "mean", geom = "bar",position="stack")+
+    facet_wrap(~Trt, nrow = 1)+
+    xlab("Day")+
+    scale_fill_manual(values=c("#add0af","#f4ca76"))+
+    scale_color_manual( values=c("#add0af","#f4ca76"))+
+    fig_theme
+fig2_d
+```
+
+::: annotation
+**Fig 2e — Cell size distributions of both strains (no-competition treatments)**
+:::
+
+```{r fig.width=8, fig.height=2.5}
+fig2_e <- ggplot(chlamy_cells_single,aes(x=Day, y=lgFSC_H, group=Strain_day,fill = Strain,color=Strain)) +
+    geom_violin(width = 5) +
+    stat_summary(fun.y = "mean", geom = "point",position = position_dodge(5), size=1.5, stroke = 1,shape = 1, color="#9c97a8")+
+    stat_summary(fun.y = "mean", geom = "point",position = position_dodge(5), size=1.3, shape = 16, color="white")+
+    facet_grid(~Trt) +
+    labs(y = "log Size")+
+    scale_fill_manual(name = "Strain",values=strain_col) +
+    scale_color_manual(name = "Strain",values=strain_col) +
+    fig_theme
+fig2_e
+```
+
+## Fig 3 — Temperature Effects on Prey Evolution and the *P. caudatum* System
+
+::: annotation
+**Delta *vfl1-1* frequency calculation (Δ frequency):** As described in Methods (*Data analysis*), Δ*vfl1-1* frequency is calculated by subtracting the mean *vfl1-1* frequency at 19°C from each replicate at 22°C and 25°C within each treatment and day. This isolates the temperature-specific deviation in prey evolution from the 19°C baseline, making cross-temperature comparisons directly interpretable (Appendix IV Table 6).
+:::
+
+::: annotation
+**Fig 3a — Δ*vfl1-1* frequency across single-predator treatments**
+:::
+
+```{r fig.width=8.5,fig.height=3}
+fig3_a <- ggplot() +
+  geom_hline(yintercept = 0,color= temp_col[1], size = 0.6)+
+   stat_summary(vfl_dfreq19_single, mapping=aes(x=Day, y=dlt_Freq_T, color = Temp_f),fun.y = "mean", geom = "point",position=position_dodge(4), stat="identity",size = 2)+
+   stat_summary(vfl_dfreq19_single, mapping=aes(x=Day, y=dlt_Freq_T, color = Temp_f),fun.data = mean_se, geom = "errorbar",position = position_dodge(4),width=2.5 , size= 0.45) +
+    facet_wrap(~Trt, nrow=1)+
+    labs(x = "Day", y = bquote("Delta" ~ italic("vfl1-1") ~ "Frequency"))+
+   scale_fill_manual(name = "Temperature",values=temp_col[2:3])+
+   scale_color_manual(name = "Temperature",values=temp_col[2:3])+
+   fig_theme
+fig3_a
+```
+
+::: annotation
+**Fig 3c — *P. caudatum* density and *vfl1-1* frequency (dual-axis)**
+:::
+
+```{r fig.width = 5, fig.height = 4.2}
+fig3_b <- ggplot(vfl_pred_pcau) +
+#vfl1-1 freq
+   stat_summary(mapping=aes(x=Day, y=Freq*8.5, fill=Temp_f),fun.y = "mean", geom = "bar",position=position_dodge(4),alpha = 0.5, width = 4)+
+    scale_fill_manual(name = "Temperature",labels = temp_name,values=temp_col) +
+    scale_color_manual(name = "Temperature",labels = temp_name,values=temp_col2) +
+# Predator
+  geom_point(aes(x=Day, y=PtlnDens,group =Temp_f,fill=Temp_f,color=Temp_f),position=position_jitterdodge(jitter.width = 1.5, dodge.width = 4),size = 1.5, shape = 1, alpha=0.7)+
+  stat_summary(aes(x=Day, y=PtlnDens,group=Temp_f,color=Temp_f), fun.y = "mean", geom = "line",position = position_dodge(4),size=0.6)+
+   stat_summary(aes(x=Day, y=PtlnDens,group=Temp_f,color=Temp_f),fun.data = mean_se, geom = "errorbar",position = position_dodge(4), size= 0.45,width = 3) +
+   stat_summary(aes(x=Day, y=PtlnDens,group=Temp_f,color=Temp_f),fun.y = "mean", geom = "point",position = position_dodge(4),size = 2)+
+  scale_y_continuous(name = "P. caudatum Ln(Density)", limits = c(0,6.1), sec.axis = sec_axis( trans=~./8.5, name=bquote(italic("vfl1-1") ~ "Frequency"))) +
+  fig_theme
+fig3_b
+```
+
+::: annotation
+**Fig 3d — WT cell size plasticity in *P. caudatum* treatment**
+:::
+
+```{r fig.width = 5, fig.height = 2.5}
+fig3_c <- ggplot(data=wt_cells_pcau,aes(x=Day, y=lgFSC_H, group=Temp_Day,fill=Temp_f,color=Temp_f)) +
+   geom_violin()+
+    scale_color_manual(name = "Temperature",labels = temp_name,values=temp_col) +
+    scale_fill_manual(name = "Temperature",labels = temp_name,values=temp_col)+
+    ylab("WT Size")+
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=1.5, stroke = 1,shape = 1, color="#9c97a8")+
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=1.3, shape = 16, color="white")+
+    facet_grid(~Trt) +
+  fig_theme
+fig3_c
+```
+
+## Fig 4 — Predator Competition Effects on Prey Evolution
+
+::: annotation
+**Fig 4a — Δ*vfl1-1* frequency relative to control:** each replicate minus the mean *vfl1-1* frequency of the predator-free control at the same temperature and day. Shaded area = predator-competition treatments.
+:::
+
+```{r  fig.width = 7, fig.height = 6}
+legend_labels <- c(
+  "Tetra"      = expression(italic("Tetrahymena")~sp.),
+  "Glauc"      = expression(italic("Glaucoma")~sp.),
+  "P.cau"      = expression(italic("P. caudatum")),
+  "TetraP.cau" = expression(italic("Tetra + P.caud")),
+  "GlaucP.cau" = expression(italic("Glauc + P.caud"))
+)
+
+fig4_a <- ggplot(vfl_dfreqctrl, aes(x = Trt, y = dlt_Freq_ctrl, color = Trt, group = 1)) +
+  geom_rect(aes(xmin = 3.5, xmax = 5.5, ymin = -Inf, ymax = Inf),
+            fill = "#f7f7f7", color = NA, inherit.aes = FALSE) +
+  geom_hline(yintercept = 0, color = "#a3c586", size = 0.6) +
+  stat_summary(fun = mean, geom = "point", size = 2.0, shape = 21, fill = "white", stroke = 0.8) +
+  stat_summary(fun = mean, geom = "point", size = 1.5) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.3, size = 0.3) +
+  facet_grid(Temp ~ Day, labeller = labeller(Day = function(x) paste("Day", x), Temp = function(x) paste0( x,"°C"))) +
+  scale_color_manual(name = "Treatment", values = trt_cols[2:6], labels = legend_labels) +
+  scale_fill_manual(name = "Treatment", values = trt_cols[2:6], labels = legend_labels) +
+  scale_x_discrete(expand = expansion(mult = c(0.05, 0.05))) +
+  labs(x = "Treatment", y = bquote("Delta" ~ italic("vfl1-1") ~ "Frequency")) +
+  theme_minimal() +
+  theme(legend.position = "right", legend.title = element_text(face = "bold", color = "black"), legend.text = element_text(size = 9, color = "black"), axis.title = element_text(face = "bold", color = "black"), axis.text = element_text(color = "black"), axis.text.x = element_text(angle = 45, hjust = 1), strip.background = element_rect(fill = "#f2f2f2", color = NA), strip.text = element_text(face = "bold", size = 11, color = "black"), panel.grid.major = element_blank(), panel.grid.minor = element_blank(), axis.line = element_line(color = "black"), axis.ticks = element_line(color = "black"))
+fig4_a
+```
+
+::: annotation
+**Fig 4b — Competition treatment predator dynamics and *vfl1-1* frequency**
+:::
+
+```{r fig.width = 6, fig.height = 4}
+fig4_b <- ggplot() +
+    #labs(x="Day",y="VFL1-1 Frequency/ Predator log density")+
+     scale_fill_manual(name = "Temperature",labels = temp_name,values=temp_col) +
+  # bars for VFL frequencies
+   stat_summary(vfl_freq_combo, mapping=aes(x=Day, y=Freq*8.5, fill=Temp_f),fun.y = "mean", geom = "bar",position=position_dodge(4), stat="identity", alpha = 0.5, width = 4)+
+  # tetra+Glauc
+    scale_color_manual(name = "Temperature",labels = temp_name,values=temp_col2) +
+    scale_linetype_manual(name = "Species",values=c("dotted","solid","dashed"))+
+  geom_point(data=pred_dens_comp_small,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),position=position_jitterdodge(jitter.width = 1.5, dodge.width = 4),size = 1 , shape = 1, alpha=0.7)+
+    stat_summary(data=pred_dens_comp_small,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f,linetype = Species), fun.y = "mean", geom = "line",position = position_dodge(4),size=0.6)+
+    stat_summary(data=pred_dens_comp_small,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),fun.data = mean_se, geom = "errorbar",position = position_dodge(4), size= 0.45, width=3) +
+  stat_summary(data=pred_dens_comp_small,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),fun.y = "mean", geom = "point",position = position_dodge(4),size = 1.5)+
+  # P.caud
+  geom_point(data=pred_dens_comp_pcau,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),position=position_jitterdodge(jitter.width = 1.5, dodge.width = 4),size = 1,shape = 1 ,alpha=0.7)+
+    stat_summary(data=pred_dens_comp_pcau,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f,linetype = Species), fun.y = "mean", geom = "line",position = position_dodge(4),size=0.6)+
+    stat_summary(data=pred_dens_comp_pcau,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),fun.data = mean_se, geom = "errorbar",position = position_dodge(4), size= 0.45, width=3) +
+  stat_summary(data=pred_dens_comp_pcau,aes(x=Day, y=lnDens,group=Sp_temp,color=Temp_f),fun.y = "mean", geom = "point",position = position_dodge(4),size = 1.5)+
+    facet_wrap(~Trt,scale = "fixed") +
+    scale_y_continuous(name = "Predator Ln(Density)", limits = c(0,8.5), sec.axis = sec_axis( trans=~./8.5, name=bquote(italic("vfl1-1") ~ "Frequency")))+
+    scale_x_continuous(breaks = c(5,10,15))+
+  fig_theme
+fig4_b
+```
+
+::: annotation
+**Fig 4c — WT size plasticity in competition treatments**
+:::
+
+```{r fig.width = 6, fig.height = 2.5}
+fig4_c <- ggplot(data=wt_cells_comp,aes(x=Day, y=lgFSC_H, group=Temp_Day,fill=Temp_f,color=Temp_f)) +
+   geom_violin()+
+    scale_color_manual(name = "Temperature",labels = temp_name,values=temp_col) +
+    scale_fill_manual(name = "Temperature",labels = temp_name,values=temp_col)+
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=1.5, stroke = 1,shape = 1, color="#9c97a8")+
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=1.3, shape = 16, color="white")+
+    facet_grid(~Trt) +
+  fig_theme
+fig4_c
+```
+
+------------------------------------------------------------------------
+
+# Supplementary Figures
+
+## Fig 1 — Sensitivity test for model prediction to observed variation in R
+
+::: annotation
+**Uncertainty in prey growth rate:** the prey–predator model of Fig. 2a–b is re-run 100 times per treatment, each time with WT and *vfl1-1* intrinsic growth rates (*r*) drawn from a normal distribution with the mean and SD of *r* measured in the predator-free controls (Appendix II Fig. 6). 
+:::
+
+```{r}
+source(here::here("R", "model_simulation.R"))
+chlamy_r_stats   # mean and SD of r used for the draws
+```
+
+```{r  fig.width = 8.2, fig.height = 4.4}
+app1_fig1_a <- ggplot() +
+  geom_line(data = sims_dens, aes(time, Dens, colour = Strain, group = interaction(Strain, draw)), alpha = 0.25) +
+  geom_line(data = model_pred_15, aes(t, Dens, group = Strain), colour = "grey25", linewidth = 0.4) +
+  geom_point(data = model_pred_15, aes(t, Dens, fill = Strain), shape = 21, colour = "grey25", size = 1.3) +
+  scale_colour_manual(values = strain_col) + scale_fill_manual(values = strain_col) +
+  scale_x_continuous(breaks = c(0, 5, 10, 15)) +
+  facet_wrap(~Trt, nrow = 1) +
+  labs(x = "", y = "Density") +
+  guides(colour = guide_legend(override.aes = list(alpha = 1))) +
+  theme_sim
+
+app1_fig1_b <- ggplot() +
+  geom_line(data = sims, aes(time, Freq, group = draw), colour = strain_col[["VFL1-1"]], alpha = 0.25) +
+  geom_line(data = model_pred_15_vfl, aes(t, Freq), colour = "grey25", linewidth = 0.4) +
+  geom_point(data = model_pred_15_vfl, aes(t, Freq), shape = 21, fill = strain_col[["VFL1-1"]], colour = "grey25", size = 1.3) +
+  scale_x_continuous(breaks = c(0, 5, 10, 15)) + scale_y_continuous(limits = c(0, 1)) +
+  facet_wrap(~Trt, nrow = 1) +
+  labs(x = "Day", y = "VFL1-1 frequency") +
+  theme_sim
+
+patchwork::wrap_plots(app1_fig1_a, app1_fig1_b, ncol = 1)
+```
+
+## Fig 2 — Full Population Density Trajectories
+
+```{r fig.width=10, fig.height=6}
+app2_fig1 <- ggplot(data=chlamy_freq,aes(x=Day, y=Dens,group=Strain,fill=Strain,color=Strain)) +
+    ylab("C. reinhardtii Density") +
+    scale_color_manual(name = "Strain",values=strain_col)+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5, dodge.width = 4),size = 1, alpha =0.5)+
+    stat_summary(fun.y = "mean", geom = "line",position = position_dodge(4),size=0.6)+
+    stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4),size = 1)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",position = position_dodge(4),width=3, size= 0.6 )+
+    facet_grid(Temp~Trt, labeller = labeller(Trt = trt_labs)) +
+  fig_theme;app2_fig1
+```
+
+## Fig 3 — Full Clonal Frequency Trajectories
+
+```{r fig.width=10, fig.height=6}
+app2_fig2 <- ggplot(chlamy_freq, aes(x=Day, y=Freq, fill=Strain)) +
+     stat_summary( aes(x=Day, y=Freq, fill=Strain),fun.y = "mean", geom = "bar",position="stack", stat="identity", alpha=0.9)+
+    ylab("Frequency")+
+    facet_grid(Temp~Trt, labeller = labeller(Trt = trt_labs)) +
+    scale_fill_manual(name = "Strain",values=strain_col)+
+    fig_theme;app2_fig2
+```
+
+## Fig 4 — Cell Size Distributions
+
+```{r fig.width=10, fig.height=6}
+app2_fig3 <- ggplot(chlamy_cells_trim,aes(x=Day, y=lgFSC_H, group=Temp_Day)) +
+  geom_violin(aes(fill = Temp_f,color=Temp_f),trim=TRUE) +
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=1, stroke = 1,shape = 1, color="#9c97a8")+
+  stat_summary(fun.y = "mean", geom = "point",position = position_dodge(4.5), size=0.9, shape = 16, color="white")+
+    ylab("Size")+
+    facet_grid(Strain~Trt, labeller = labeller(Trt = trt_labs)) +
+    ggtitle("C.reinhardtii Size") +
+    scale_fill_manual(name = "Strain",values=temp_col) +
+    scale_color_manual(name = "Strain",values=temp_col) +
+  fig_theme;app2_fig3
+```
+
+## Fig 5 — FSC-H vs. FSC-A: Clumping Detection
+
+::: annotation
+Cells above the 1:1 reference line have a larger forward-scatter area than expected from their height, indicating multicellular clumps.
+:::
+
+```{r fig.width=18,fig.height=7}
+app2_fig4 <- ggplot(chlamy_cells_trim,aes(x=lgFSC_H, y=lgFSC_A, group=Temp_Day,color=Strain))+
+  geom_segment(aes(x=13,xend=16,y=12, yend=15),color = "black",size=0.3)+
+  geom_point(size=0.0005, alpha = 0.1)+
+  facet_grid(Day+Strain~Trt+Temp)+
+   scale_color_manual(name="Strains",values= c("#f49834","#add0af"))+
+  theme_bw()+theme(legend.position="right",panel.border = element_blank(), panel.grid.major = element_blank(),panel.grid.minor = element_blank(), axis.line = element_line(colour = "black"), strip.background =element_rect(colour="white", fill="#f0f0f0"),plot.title = element_text(color="black", size=14, face="bold",hjust=0.5),axis.ticks.length=unit(-0.15, "cm"), axis.text.x = element_text(margin=unit(c(0.5,0.5,0.5,0.5), "cm")), axis.text.y = element_text(margin=unit(c(0.5,0.5,0.5,0.5), "cm")),strip.text.x = element_text(size = 14))
+app2_fig4
+```
+
+## Fig 6 — Fold Change of Maximum Clumping Size
+
+::: annotation
+**Fold change in maximum FSC-H:** each jar's maximum FSC-H divided by the mean maximum FSC-H of the Control jars in the same block, day, temperature and strain (values > 1 = larger maximum clump size than predator-free controls). 
+:::
+
+```{r 5}
+dodge <- position_dodge(0.7)
+
+app2_fig5 <- ggplot(chlamy_size_fc_mean, aes(Trt, mean_FC, colour = Temp_f)) +
+  geom_hline(yintercept = 1, linetype = "dashed", linewidth = 0.3, colour = "grey40") +
+  geom_errorbar(aes(ymin = mean_FC - ci, ymax = mean_FC + ci), position = dodge, width = 0.5, linewidth = 0.4) +
+  geom_point(position = dodge, size = 1.5) +
+  facet_grid(Day_f ~ Strain) +
+  scale_colour_manual(name = "Temperature", values = temp_col) +
+  labs(x = "Predator treatment", y = "Fold change in maxFSC-H relative to control") +
+  theme_classic(base_size = 7) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.background = element_blank(),
+        strip.text = element_text(face = "bold"), legend.position = "top", panel.spacing = unit(3, "mm"))
+
+app2_fig5
+```
+
+## Fig 7 — *C. reinhardtii* Growth Rate and Maximum Density
+
+::: annotation
+**Demographic parameter calculations:** Two key demographic parameters are calculated here for *C. reinhardtii* (see Methods: *Data analysis*):
+
+1.  **Initial growth rate, r** = \[ln(N₅) − ln(N₀)\] / 5 — calculated from Day 5 density and the Day 0 inoculation density (2000 ind/ml per strain). This serves as a proxy for maximum growth rate at each temperature. Rows with zero density are filtered out to avoid `log(0)`.
+
+2.  **Maximum density, Nmax** — identified by finding the day with the highest mean ln(density) per treatment × temperature × strain combination, then pulling those individual replicate values from `chlamy_freq`. This serves as a proxy for carrying capacity (K).
+:::
+
+```{r fig.width=10, fig.height=10}
+shape_chlamy_r <- chlamy_r %>% ungroup %>% mutate(point_shape = case_when(Temp == 19 ~ 1,Temp  == 22 ~ 2, Temp == 25~0)) %>% orderBy(~ Trt+Temp,.) %>% pull(point_shape)
+
+app2_fig6_a <- ggplot(chlamy_r, aes(x=Temp_f, y=r, group = Trt, color = Temp_f,shape = Temp_f))+
+    scale_color_manual(name = "Temperature",values=temp_col) +
+    scale_shape_manual(name = "Temperature",values=c(16,17,15))+
+  xlab("Temperature")+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5),size = 1, shape = shape_chlamy_r)+
+    stat_summary(fun.y = "mean", geom = "point",size = 2.5,alpha = 0.7)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",width=1,size= 0.45) +
+  facet_grid(Strain ~ Trt,  scales = "fixed",labeller = labeller(Trt = trt_labs))+
+  fig_theme
+
+shape_chlamy_nmax <-chlamy_nmax  %>% ungroup %>% mutate(point_shape = case_when(Temp == 19 ~ 1,Temp  == 22 ~ 2, Temp == 25~0)) %>% orderBy(~ + Strain+ Trt+Day+Block+Temp,.) %>% pull(point_shape)
+
+app2_fig6_b <- ggplot(chlamy_nmax , aes(x=Temp_f, y=lnDens, group = Trt, color = Temp_f,shape = Temp_f))+
+    scale_color_manual(name = "Temperature",values=temp_col) +
+    scale_shape_manual(name = "Temperature",values=c(16,17,15))+
+  ylab("Max Ln Density")+
+  xlab("Temperature")+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5),size = 1, shape = shape_chlamy_nmax)+
+    #stat_summary(position=position_dodge(2),fun.y = "mean", geom = "line",size=0.6, color ="grey")+
+    stat_summary(fun.y = "mean", geom = "point",size = 2.5,alpha = 0.7)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",width=1,size= 0.45) +
+  facet_grid(Strain~Trt)+
+  theme_bw()+theme(legend.position="bottom",panel.border = element_blank(), panel.grid.major = element_blank(),panel.grid.minor = element_blank(), axis.line = element_line(colour = "black"), strip.background =element_rect(colour="white", fill="#f0f0f0"),plot.title = element_text(color="black", size=14, face="bold",hjust=0.5),axis.ticks.length=unit(-0.15, "cm"), axis.text.x = element_text(margin=unit(c(0.5,0.5,0.5,0.5), "cm")), axis.text.y = element_text(margin=unit(c(0.5,0.5,0.5,0.5), "cm")),strip.text.x = element_text(size = 14))
+
+app2_fig6 <- ggarrange(app2_fig6_a, app2_fig6_b,labels = c("A", "B"),ncol = 1, nrow = 2,common.legend = TRUE, legend = "bottom")
+app2_fig6
+```
+
+## Fig 8 — Predator Growth Rate and Maximum Density
+
+::: annotation
+**Predator demographic parameters:** Growth rates (`r`) and maximum ln(density) for each protist predator species across treatments and temperatures. 
+:::
+
+```{r fig.width=10, fig.height=8}
+shape_pred_r <- pred_r %>% ungroup %>% mutate(point_shape = case_when(Temp == 19 ~ 1,Temp  == 22 ~ 2, Temp == 25~0)) %>% orderBy(~ + Species+ Trt+Day+Block+Temp,.) %>% pull(point_shape)
+
+app2_fig7_a <- ggplot(pred_r, aes(x=Temp_f, y=r, group = Trt, color = Temp_f,shape = Temp_f))+
+    scale_color_manual(name = "Temperature",values=temp_col) +
+    scale_shape_manual(name = "Temperature",values=c(16,17,15))+
+  xlab("Temperature")+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5),size = 1, shape = shape_pred_r)+
+    stat_summary(fun.y = "mean", geom = "point",size = 2.5,alpha = 0.7)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",width=1,size= 0.45) +
+  facet_wrap(Species~Trt, nrow=1, scales = "fixed",labeller = labeller(Trt = trt_labs))+
+  fig_theme
+
+shape_pred_nmax <- pred_nmax %>% ungroup %>% mutate(point_shape = case_when(Temp == 19 ~ 1,Temp  == 22 ~ 2, Temp == 25~0)) %>% orderBy(~ + Species+ Trt+Day+Block+Temp,.) %>% pull(point_shape)
+
+app2_fig7_b <- ggplot(pred_nmax, aes(x=Temp_f, y=lnDens, group = Trt, color = Temp_f,shape = Temp_f))+
+    scale_color_manual(name = "Species",values=temp_col) +
+    scale_shape_manual(name = "Species",values=c(16,17,15))+
+  ylab("Max Log Density")+
+  xlab("Temperature")+
+    geom_point(position=position_jitterdodge(jitter.width = 1.5),size = 1, shape = shape_pred_nmax)+
+    stat_summary(fun.y = "mean", geom = "point",size = 2.5,alpha = 0.7)+
+    stat_summary(fun.data = mean_se, geom = "errorbar",width=1,size= 0.45) +
+  facet_wrap(Species~Trt, nrow=1, scales = "fixed",labeller = labeller(Trt = trt_labs))+
+  fig_theme
+
+app2_fig7 <- ggarrange(app2_fig7_a, app2_fig7_b,labels = c("a", "b"),ncol = 1, nrow = 2,common.legend = TRUE, legend = "bottom")
+app2_fig7
+```
+
+## Fig 9 — EMD of Prey Evolutionary Trajectories
+
+::: annotation
+**Earth Mover's Distance (EMD) analysis (Methods: *Data analysis*):** EMD (`emdist` package, v0.3-3) quantifies the dissimilarity between two frequency distributions over time — here, the *vfl1-1* frequency trajectory (Freq over Day) of different predation treatments. Higher EMD = less similar evolutionary outcomes. EMD is calculated for three pairwise comparisons per competition pair and temperature:
+
+1.  Single predator 1 vs. competition treatment (e.g., Tetra vs. TetraP.cau)
+2.  Single predator 2 vs. competition treatment (e.g., P. cau vs. TetraP.cau)
+3.  Single predator 1 vs. single predator 2 (e.g., Tetra vs. P. cau)
+
+Calculation see 02_transform.R
+:::
+
+```{r fig.width=6, fig.height=7}
+emd_labels_tetra_pcau <- c("Paramecium:Tetra+Param","Tetrahymena:Tetra+Param","Tetrahymena:Paramecium")
+emd_labels_glauc_pcau <- c("Paramecium:Glauc+Param","Glaucoma:Glauc+Param","Glaucoma:Paramecium")
+
+
+app3_fig1_a <- ggplot(emd_tetra_pcau, aes(x=Temp, y=EMD, group=pairs, color = pairs,linetype=pairs))+
+    scale_color_manual(name = "Comparison", labels = emd_labels_tetra_pcau,values=c("#9e9792","#add0af","#eaa064")) +
+    scale_shape_manual(name = "Comparison",labels = emd_labels_tetra_pcau, values=c(0,1,2)) +
+    scale_linetype_manual(name = "Comparison",labels = emd_labels_tetra_pcau, values=c(1,2,3)) +
+  xlab("Temperature")+
+    ggtitle("Tetrahymena & Paramecium")+
+    geom_point(position=position_dodge(0.5),size =1.5,stroke =1.2,aes(shape=pairs))+
+    geom_line(position = position_dodge(0.5))+
+  fig_theme
+
+app3_fig1_b  <- ggplot(emd_glauc_pcau, aes(x=Temp, y=EMD, group=pairs, color = pairs,linetype=pairs))+
+    scale_color_manual(name = "Comparison",labels=emd_labels_glauc_pcau,values=c("#9e9792","#add0af","#eaa064")) +
+    scale_shape_manual(name = "Comparison",labels= emd_labels_glauc_pcau,values=c(0,1,2)) +
+    scale_linetype_manual(name = "Comparison",labels = emd_labels_glauc_pcau, values=c(1,2,3)) +
+  xlab("Temperature")+
+    ggtitle("Glaucoma & Paramecium")+
+    geom_point(position=position_dodge(0.5),size =1.5,stroke =1.2,aes(shape=pairs))+
+    geom_line(position = position_dodge(0.5))+
+  fig_theme
+
+app3_fig1 <- ggarrange(app3_fig1_a, app3_fig1_b,labels = c("A", "B"),ncol = 1, nrow =2,common.legend = F)
+app3_fig1
+```
+
+------------------------------------------------------------------------
+
+# Supplementary tables -  Statistical Analyses
+
+::: annotation
+**Model structure (all mixed models):** all mixed models include temperature, predation, and day as fixed effects, and random intercepts for Block, sampling day within Block (Block × Day) and jar, reflecting the blocked, repeated-measures design. Block × Day absorbs variation shared by all jars of a block sampled (and run on the flow cytometer) on the same day, and the jar intercept accounts for repeated measurements of the same jar on days 5, 10 and 15.
+:::
+
+## Table 2 — ARMA Model Selection
+
+::: annotation
+**Testing for autocorrelation (Methods: *Data analysis*):** for each response, models with the random structure above and no residual correlation (AR0) are compared by AIC with models adding an AR(1) or AR(2) residual process across sampling occasions within each jar (`Day_idx` = 1, 2, 3 for days 5, 10, 15). The fixed and random parts are identical within each set, so AIC differences reflect autocorrelation only. AR(3) is not estimable with three sampling occasions per jar. Fitted in `nlme`, where the Block × Day term is written as day-specific random effects within Block so that the correlation structure can nest within jar.
+:::
+
+```{r }
+# Block + Block:Day + Jar  (= (1|Block/Day_f) + (1|Jar) in lme4 syntax)
+re <- list(Block = pdBlocked(list(pdIdent(~ 1), pdIdent(~ factor(Day) - 1))), Jar = ~ 1)
+ar1 <- corARMA(form = ~ Day_idx|Block/Jar, p = 1)
+ar2 <- corARMA(form = ~ Day_idx|Block/Jar, p = 2)
+ctl <- lmeControl(opt = "optim", msMaxIter = 500) 
+
+# WT log density (ecological dynamics)
+lme_wt_lndens_single_ar0 <- lme(lnDens ~ Temp*Trt*Day, data = wt_freq_single, random = re, control = ctl)
+lme_wt_lndens_single_ar1 <- lme(lnDens ~ Temp*Trt*Day, data = wt_freq_single, random = re, correlation = ar1, control = ctl)
+lme_wt_lndens_single_ar2 <- lme(lnDens ~ Temp*Trt*Day, data = wt_freq_single, random = re, correlation = ar2, control = ctl)
+AIC(lme_wt_lndens_single_ar0, lme_wt_lndens_single_ar1, lme_wt_lndens_single_ar2)
+
+# vfl1-1 log density (ecological dynamics)
+lme_vfl_lndens_single_ar0 <- lme(lnDens ~ Temp*Trt*Day, data = vfl_freq_single, random = re, control = ctl)
+lme_vfl_lndens_single_ar1 <- lme(lnDens ~ Temp*Trt*Day, data = vfl_freq_single, random = re, correlation = ar1, control = ctl)
+lme_vfl_lndens_single_ar2 <- lme(lnDens ~ Temp*Trt*Day, data = vfl_freq_single, random = re, correlation = ar2, control = ctl)
+AIC(lme_vfl_lndens_single_ar0, lme_vfl_lndens_single_ar1,lme_vfl_lndens_single_ar2)
+
+# vfl1-1 frequency (evolutionary dynamics)
+lme_vfl_freq_single_ar0 <- lme(Freq ~ Temp*Trt*Day, data = vfl_freq_single, random = re, control = ctl)
+lme_vfl_freq_single_ar1 <- lme(Freq ~ Temp*Trt*Day, data = vfl_freq_single, random = re, correlation = ar1, control = ctl)
+lme_vfl_freq_single_ar2 <- lme(Freq ~ Temp*Trt*Day, data = vfl_freq_single, random = re, correlation = ar2)
+AIC(lme_vfl_freq_single_ar0, lme_vfl_freq_single_ar1, lme_vfl_freq_single_ar2)
+
+# vfl1-1 mean cell size (phenotypic dynamics)
+lme_vfl_sizemean_single_ar0 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = vfl_size_single, random = re, control = ctl)
+lme_vfl_sizemean_single_ar1 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = vfl_size_single, random = re, correlation = ar1, control = ctl)
+lme_vfl_sizemean_single_ar2 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = vfl_size_single, random = re, correlation = ar2, control = ctl)
+AIC(lme_vfl_sizemean_single_ar0, lme_vfl_sizemean_single_ar1, lme_vfl_sizemean_single_ar2)
+
+# WT mean cell size (phenotypic dynamics)
+lme_wt_sizemean_single_ar0 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, control = ctl)
+lme_wt_sizemean_single_ar1 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl)
+lme_wt_sizemean_single_ar2 <- lme(mLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar2, control = ctl)
+AIC(lme_wt_sizemean_single_ar0, lme_wt_sizemean_single_ar1, lme_wt_sizemean_single_ar2)
+
+```
+
+## Table 3 — Temperature and Predator Identity Effects on *vfl1-1* Frequency
+
+::: annotation
+**Beta regression on *vfl1-1* frequency in single-predator treatments (Methods: *Data analysis*):** Because *vfl1-1* relative frequency is bounded \[0, 1\], a beta regression model is used via `glmmTMB` (v1.1.14) rather than a standard LMM. Temperature, Treatment, and Day are fixed effects with all interactions. Block, day, and Jar are random effect. This model model lets the residual dispersion differ among treatments, which improved model fit; it is the model reported.Based on models in Appendix IV Table I, AR1 has lower AIC for vfl1-1. We 
+:::
+
+```{r}
+# beta regression needs 0 < Freq < 1
+sum(vfl_freq_single$Freq == 0)
+sum(vfl_freq_single$Freq == 1)
+
+beta_vfl_freq_single_ar1 <- glmmTMB(Freq ~ Temp * Trt * Day + (1|Block/Day_f) + (1|Jar) + ar1(Day_f + 0|Jar),
+                                family = beta_family(), data = vfl_freq_single)
+sim_beta <- simulateResiduals(beta_vfl_freq_single_ar1) # residual not normal
+plot(sim_beta)
+
+beta_vfl_freq_single <- glmmTMB(Freq ~ Temp * Trt * Day + (1|Block/Day_f) + (1|Jar),
+                                family = beta_family(), data = vfl_freq_single)
+AIC(beta_vfl_freq_single_ar1,beta_vfl_freq_single) 
+```
+Model with AR1 has non normal residual distribution, but model without AR1 has lower AIC. We then test model with treatment-specific dispertion to see if that can address the issue in residual distribution.
+
+```{r}
+# Dispersion model
+beta_vfl_freq_single_disptrt <- glmmTMB(Freq ~ Temp * Trt * Day + (1|Block/Day_f) + (1|Jar),
+                                        family = beta_family(), dispformula = ~Trt, data = vfl_freq_single)
+
+beta_vfl_freq_single_disptrt_ar1 <- glmmTMB(Freq ~ Temp * Trt * Day + (1|Block/Day_f) + (1|Jar) + ar1(Day_f + 0|Jar),
+                                        family = beta_family(), dispformula = ~Trt, data = vfl_freq_single)
+
+AIC(beta_vfl_freq_single_ar1,beta_vfl_freq_single, beta_vfl_freq_single_disptrt, beta_vfl_freq_single_disptrt_ar1 )
+```
+AR(1) process could not be estimated with the treatment-specific dispersion in the model. Although beta_vfl_freq_single_ar1 has lowest AIC, the residual is not normal, therefore beta_vfl_freq_single_disptrt is the best model, and we report this in our appendix table
+
+```{r}
+# check model residual
+sim_beta2 <- simulateResiduals(beta_vfl_freq_single_disptrt)
+plot(sim_beta2) # qq plot suggestion the residual distribution is good. much better than the one with AR1
+
+summary(beta_vfl_freq_single_disptrt); Anova(beta_vfl_freq_single_disptrt)
+```
+
+
+
+## Table 4 — Temperature and Predator Identity Effects on WT Cell Size
+
+::: annotation
+**LMM on WT mean cell size in single-predator treatments**
+:::
+
+```{r}
+wt_size_single <- droplevels(wt_size_single) 
+lmm_wt_size_single <- lme(mLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl)
+summary(lmm_wt_size_single); Anova(lmm_wt_size_single)
+```
+
+## Table 5 — Temperature and Predator Identity Effects on *vfl1-1* Cell Size
+
+::: annotation
+**LMM on *vfl1-1* mean cell size in single-predator treatments**
+:::
+
+```{r}
+vfl_size_single <- droplevels(vfl_size_single) 
+lmm_vfl_sizemean_single <- lme(mLgFSC_H ~ Temp*Trt*Day, data = vfl_size_single, random = re, correlation = ar1, control = ctl)
+summary(lmm_vfl_sizemean_single); Anova(lmm_vfl_sizemean_single)
+```
+
+## Table 6 — Temperature and Competition Effects on *C. reinhardtii* Growth Rate and Max Density
+
+::: annotation
+**Stepwise model selection for prey demographic parameters (Methods: *Data analysis*)**
+:::
+
+```{r}
+lm_chlamy_r_full <- lm(r ~ Temp*Trt*Strain, data = chlamy_r)
+lm_chlamy_r_step <- stepAIC(lm_chlamy_r_full, direction = "both", trace = FALSE)
+summary(lm_chlamy_r_step)
+
+lm_chlamy_nmax_full <- lm(lnDens ~ Temp*Trt*Strain, data = chlamy_nmax)
+lm_chlamy_nmax_step <- stepAIC(lm_chlamy_nmax_full, direction = "both", trace = FALSE)
+summary(lm_chlamy_nmax_step)
+```
+
+## Table 7 — Temperature Effects on Δ*vfl1-1* Frequency (Single Predator)
+
+::: annotation
+**LMM on Δ*vfl1-1* frequency in single-predator treatments:** Unlike frequency of *vfl1-1*, Δ*vfl1-1* frequency is not bounded by 0 and 1. We used LMM instead of beta regression.
+:::
+
+```{r}
+vfl_dfreq19_single <- droplevels(vfl_dfreq19_single)
+
+lmm_vfl_dfreq19_single <- lme(dlt_Freq_T ~ Temp*Trt*Day, data = vfl_dfreq19_single, random = re, correlation = ar1, control = ctl)
+plot(lmm_vfl_dfreq19_single) # residual looks good
+summary(lmm_vfl_dfreq19_single); Anova(lmm_vfl_dfreq19_single)
+```
+
+```{r}
+# effect size of temperature
+emm_vfl_dfreq19_single <- emmeans(lmm_vfl_dfreq19_single, ~ Temp | Trt * Day, at = list(Day = c(5, 10, 15)))
+emtrends(lmm_vfl_dfreq19_single, revpairwise ~ Temp | Trt, var = "Day")  # temp effect on rate of change
+# temperature effects in control has p = 0.9312, indicating temperature has no effect in control without predation
+```
+
+## Table 8 — Temperature and Competition Effects on Predator Demographic Parameters
+
+::: annotation
+**Stepwise model selection for predator demographic parameters**
+:::
+
+```{r}
+lm_pred_r_full <- lm(r ~ Temp*Species*PredComp, data = pred_r)
+lm_pred_r_step <- stepAIC(lm_pred_r_full, direction = "both", trace = FALSE)
+summary(lm_pred_r_step)
+
+lm_pred_nmax_full <- lm(lnDens ~ Temp*Species*PredComp, data = pred_nmax)
+lm_pred_nmax_step <- stepAIC(lm_pred_nmax_full, direction = "both", trace = FALSE)
+summary(lm_pred_nmax_step)
+```
+
+## Table 9 — Temperature and Predator Effects on Full WT Size Distribution
+
+::: annotation
+**LMMs on distributional moments of WT cell size**
+:::
+
+```{r}
+# median
+lmm_wt_sizemed_single <- lme(medLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl); Anova(lmm_wt_sizemed_single)
+
+# sd
+lmm_wt_sizesd_single <- lme(sdLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl); Anova(lmm_wt_sizesd_single)
+
+# skewness
+lmm_wt_sizeskew_single <- lme(skewLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl); Anova(lmm_wt_sizeskew_single)
+
+# kurtosis
+lmm_wt_sizekurt_single <- lme(kurtoLgFSC_H ~ Temp*Trt*Day, data = wt_size_single, random = re, correlation = ar1, control = ctl); Anova(lmm_wt_sizekurt_single)
+```
+
+## Table 10 — Temperature and Predator Competition Effects on *vfl1-1* Frequency
+
+::: annotation
+**Beta regression on *vfl1-1* frequency in competition treatments (Methods: *Data analysis*)**
+:::
+
+```{r}
+sum(vfl_freq_comp$Freq == 0)
+sum(vfl_freq_comp$Freq == 1)  # boundary values
+
+# ar1 structure is not able to be estimated
+beta_vfl_freq_comp_ar1 <- glmmTMB(Freq ~ Temp * FocalSp * PredComp * Day + (1|Block/Day_f) + (1|Jar) + ar1(Day_f + 0|Jar),family = beta_family(), data = vfl_freq_comp)
+summary(beta_vfl_freq_comp_ar1)
+```
+beta regression with AR1 structure not estimatable again. We then compare model without AR1 and model without AR1 but with treatment-specific dispersion. Model without dispersion with AR0 here is the best. Residual is normally distributed. Therefore, we report beta_vfl_freq_comp as the final model in appendix table.
+
+```{r}
+
+# without ar1 structure
+beta_vfl_freq_comp <- glmmTMB(Freq ~ Temp * FocalSp * PredComp * Day + (1|Block/Day_f) + (1|Jar),family = beta_family(), data = vfl_freq_comp)
+
+# with treatment-specific dispersion
+beta_vfl_freq_comp_disptrt <- glmmTMB(Freq ~ Temp * FocalSp * PredComp * Day +(1|Block/Day_f) + (1|Jar),
+                                      family = beta_family(), dispformula = ~Trt, data = vfl_freq_comp)
+# compare model with or without treatment-specific dispersion
+AIC(beta_vfl_freq_comp,beta_vfl_freq_comp_disptrt) # model without dispersion here is better
+
+dharma_vfl_freq_comp <- simulateResiduals(beta_vfl_freq_comp) 
+plot(dharma_vfl_freq_comp) # residual looks normal
+
+summary(beta_vfl_freq_comp);Anova(beta_vfl_freq_comp)
+```
+
+## Table 11 — Temperature Effects on Δ*vfl1-1* Frequency (Competition Treatments)
+
+::: annotation
+**LMM on Δ*vfl1-1* frequency in competition treatments:** Mirrors Table 6 but applied to competition treatment data. The 19°C mean within each treatment × day is subtracted from 22°C and 25°C replicates to isolate temperature effects. The four-way interaction (Temperature × FocalSp × PredComp × Day) tests whether the predator community context modulates temperature-driven changes in prey evolution. Significant effects of predator identity and predator competition on Δ frequency support the conclusion that temperature effects on prey evolution are mediated through biotic interactions.
+:::
+
+```{r}
+vfl_dfreq19_comp <- droplevels(vfl_dfreq19_comp)
+
+lmm_vfl_dfreq19_comp <- lme(dlt_Freq_T ~ Temp*FocalSp*PredComp*Day, data = vfl_dfreq19_comp, random = re, correlation = ar1, control = ctl)
+plot(lmm_vfl_dfreq19_comp)
+summary(lmm_vfl_dfreq19_comp); Anova(lmm_vfl_dfreq19_comp)
+```
+
+## Table 12 — Temperature and Competition Effects on WT Cell Size
+
+::: annotation
+**LMM on WT cell size in competition treatments**
+:::
+
+```{r}
+lmm_wt_size_comp <- lme(mLgFSC_H ~ Temp*FocalSp*PredComp*Day, data = wt_size_comp, random = re, correlation = ar1, control = ctl)
+summary(lmm_wt_size_comp); Anova(lmm_wt_size_comp)
+```
+
+## Table 13 — Temperature and Competition Effects on *vfl1-1* Cell Size
+
+::: annotation
+**LMM on *vfl1-1* cell size in competition treatments**
+:::
+
+```{r}
+lmm_vfl_sizemean_comp <- lme(mLgFSC_H ~ Temp*FocalSp*PredComp*Day, data = vfl_size_comp, random = re, correlation = ar1, control = ctl)
+summary(lmm_vfl_sizemean_comp); Anova(lmm_vfl_sizemean_comp)
+```
+
+
+# Session info
+
+```{r}
+sessionInfo()
+```
+
